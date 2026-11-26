@@ -260,7 +260,7 @@ student_cohort_query = text("""
             cohort_code,
             student_id,
             student_role
-        FROM old.uploadstelangana_march_6_20260305140441
+        FROM old.incubator_13_20260924110719
     ),
     
     student_details_data AS (
@@ -331,7 +331,7 @@ if __name__ == "__main__":
     start_time = time.time()
 
     print("Execution started...\n")
-
+    '''
     query_tasks = [
         ("student_assignment", student_assignment_query),
         ("student_session", student_session_query),
@@ -356,7 +356,7 @@ if __name__ == "__main__":
             print(f"   - Rows inserted/updated: {student_cohort_result.rowcount}")
     except Exception as e:
         print(f"! Failed to insert into 'student_cohort': {e}")
-    '''
+    
 
     end_time = time.time()
     total_runtime = end_time - start_time
