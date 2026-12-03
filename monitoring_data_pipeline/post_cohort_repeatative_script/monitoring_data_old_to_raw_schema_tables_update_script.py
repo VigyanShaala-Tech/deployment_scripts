@@ -260,7 +260,7 @@ student_cohort_query = text("""
             cohort_code,
             student_id,
             student_role
-        FROM old.incubator_13_20260924110719
+        FROM raw.incubator_13_march_20260305140441
     ),
     
     student_details_data AS (
@@ -315,8 +315,9 @@ student_cohort_query = text("""
         cohort_enroll_date 
     FROM student_cohort_data
 
-    ON CONFLICT (student_code, student_id)
+    ON CONFLICT (student_code)
     DO UPDATE SET
+        student_id = EXCLUDED.student_id,
         cohort_code = EXCLUDED.cohort_code,
         is_leader = EXCLUDED.is_leader,
         cohort_enroll_date = EXCLUDED.cohort_enroll_date;
@@ -331,7 +332,7 @@ if __name__ == "__main__":
     start_time = time.time()
 
     print("Execution started...\n")
-    '''
+
     query_tasks = [
         ("student_assignment", student_assignment_query),
         ("student_session", student_session_query),
@@ -356,7 +357,7 @@ if __name__ == "__main__":
             print(f"   - Rows inserted/updated: {student_cohort_result.rowcount}")
     except Exception as e:
         print(f"! Failed to insert into 'student_cohort': {e}")
-    
+    '''
 
     end_time = time.time()
     total_runtime = end_time - start_time
