@@ -42,7 +42,7 @@ resource_data AS (
 
 student_assignment_data AS (
 
-SELECT DISTINCT ON (sd.id, r.resource_id, a.submitted_at)
+SELECT DISTINCT ON (sd.id, sc.cohort_code, r.resource_id, NULLIF(TRIM(a.submitted_at),'')::timestamp)
 
     sd.id::INT AS student_id,
     r.resource_id::INT AS resource_id,
@@ -80,7 +80,7 @@ WHERE TRIM(a.submitted_at) IS NOT NULL
   AND TRIM(a.submitted_at) <> ''
   AND TRIM(a.submitted_at) <> 'NaN'
 
-ORDER BY sd.id, r.resource_id, a.submitted_at, sc.cohort_code
+ORDER BY sd.id, r.resource_id, sc.cohort_code, NULLIF(TRIM(a.submitted_at), '')::timestamp
 )
 
 INSERT INTO raw.student_assignment (
@@ -107,10 +107,9 @@ SELECT
     assignment_file
 FROM student_assignment_data
 
-ON CONFLICT (student_id, resource_id, submitted_at)
+ON CONFLICT (student_id, cohort_code, resource_id, submitted_at)
 DO UPDATE SET
     mentor_id = EXCLUDED.mentor_id,
-    cohort_code = EXCLUDED.cohort_code,
     submission_status = EXCLUDED.submission_status,
     marks_pct = EXCLUDED.marks_pct,
     feedback_comments = EXCLUDED.feedback_comments,
@@ -335,9 +334,9 @@ if __name__ == "__main__":
 
     query_tasks = [
         ("student_assignment", student_assignment_query),
-        ("student_session", student_session_query),
-        ("student_pre_recorded", student_pre_recorded_query),
-        ("student_quiz", student_quiz_query)
+        #("student_session", student_session_query),
+        #("student_pre_recorded", student_pre_recorded_query),
+        #("student_quiz", student_quiz_query)
     ]
 
     for table_name, query in query_tasks:
